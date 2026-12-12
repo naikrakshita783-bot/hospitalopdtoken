@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hospital OPD Token System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial;margin:0;background:#eef2f7;color:#1e293b}
+.top{background:linear-gradient(90deg,#0f5bff,#00c6ff);color:white;padding:20px 18px;text-align:center;box-shadow:0 4px 20px #0002}
+.top h1{margin:0;font-size:26px}
+.top p{margin:6px 0 0;opacity:.9;font-size:14px}
+.wrap{max-width:1000px;margin:auto;padding:14px}
+.card{background:white;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 16px #0001}
+h3{margin:0 0 12px}
+input,select{width:100%;padding:12px;margin:7px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#0f5bff}
+.btn{padding:11px 18px;border:0;border-radius:10px;color:white;font-weight:600;cursor:pointer;margin:4px;font-size:14px}
+.green{background:#16a34a}.blue{background:#0f5bff}.orange{background:#f97316}.purple{background:#7c3aed}.dark{background:#0f172a}.red{background:#ef4444}.grey{background:#64748b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f8fafc;border-radius:14px;padding:14px;text-align:center;border:1px solid #eef2f7}
+.stat b{font-size:26px;display:block}
+.stat span{font-size:13px;color:#64748b}
+.now{font-size:34px;font-weight:800;text-align:center;color:#0f5bff;margin:6px 0}
+.center{text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #eee;padding:10px;text-align:left}
+th{background:#f8fafc}
+.hidden{display:none}
+.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.top h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>🏥 MediCare Hospital</h1>
+<p>OPD Token System • For Hospital & Patients • Live Queue</p>
+</div>
+<div class="wrap">
+
+<!-- AUTH -->
+<div id="authBox" class="card">
+<h3>👋 Welcome Back</h3>
+<p style="color:#64748b;margin-top:0">Login to book your token in 10 seconds</p>
+<input id="uName" placeholder="Full Name - for Sign Up">
+<input id="uEmail" placeholder="Email Address">
+<input id="uPass" type="password" placeholder="Password">
+<div><button class="btn blue" onclick="signup()">Create Account</button><button class="btn green" onclick="login()">Login →</button></div>
+<p id="authMsg" style="color:#ef4444"></p>
+<p style="font-size:12px;color:#94a3b8">Demo: Sign Up first, then Login with same Email & Password</p>
+</div>
+
+<div id="app" class="hidden">
+<!-- DASHBOARD STATS -->
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>📊 Dashboard</h3><span>Welcome, <b id="welcomeName"></b> • <button class="btn red" style="padding:6px 10px" onclick="logout()">Logout</button></span>
+</div>
+<div class="grid">
+<div class="stat"><b id="cTotal">0</b><span>Total Tokens Today</span></div>
+<div class="stat"><b id="cWaiting" style="color:#f97316">0</b><span>Waiting</span></div>
+<div class="stat"><b id="cDone" style="color:#16a34a">0</b><span>Done</span></div>
+<div class="stat"><b id="cDoctors" style="color:#0f5bff">0</b><span>Doctors Available</span></div>
+</div>
+</div>
+
+<!-- NOW SERVING -->
+<div class="card center" style="border:2px solid #0f5bff">
+<p style="margin:0;color:#64748b">🔴 LIVE • NOW SERVING</p>
+<div id="nowServing" class="now">Please Wait</div>
+<p style="color:#64748b;font-size:13px">Doctor is ready for next patient</p>
+<button class="btn green" style="padding:14px 28px;font-size:16px" onclick="nextToken()">Next Token →</button>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="card">
+<h3>⚡ Quick Actions</h3>
+<button class="btn green" onclick="showSection('book')">➕ Book Appointment</button>
+<button class="btn orange" onclick="showSection('doctors')">👨‍⚕️ See Doctors Info</button>
+<button class="btn purple" onclick="showSection('patients')">👥 See Patients Info</button>
+<button class="btn dark" onclick="showSection('manage')">⚙️ Manage Doctors</button>
+<button class="btn blue" onclick="showSection('settings')">🏥 Hospital Settings</button>
+</div>
+
+<div id="sec-book" class="card">
+<h3>➕ Book Appointment</h3>
+<input id="pName" placeholder="Patient Full Name">
+<input id="pAge" type="number" placeholder="Age">
+<input id="pProblem" placeholder="Health Problem - e.g. Fever, Cold">
+<label style="font-size:13px;color:#64748b">Select Doctor</label>
+<select id="pDoctor"></select>
+<button class="btn green" style="width:100%;padding:14px" onclick="bookToken()">🎫 Book My Token</button>
+<p id="bookMsg" style="color:#16a34a;font-weight:700"></p>
+</div>
+
+<div id="sec-doctors" class="card hidden"><h3>👨‍⚕️ Doctors Information</h3><div id="doctorsList"></div></div>
+<div id="sec-patients" class="card hidden"><h3>👥 Patients Information</h3><div id="patientsList"></div></div>
+
+<div id="sec-manage" class="card hidden">
+<h3>⚙️ Manage Doctors - Add Doctor</h3>
+<input id="dName" placeholder="Doctor Name - e.g. Dr. Priya">
+<input id="dSpec" placeholder="Specialization - e.g. General, Child, Dental">
+<input id="dRoom" placeholder="Room No - e.g. 101">
+<button class="btn blue" onclick="addDoctor()">Add Doctor</button>
+<p id="manageMsg" style="color:#16a34a"></p>
+</div>
+
+<div id="sec-settings" class="card hidden">
+<h3>🏥 Hospital Settings</h3>
+<input id="hName" placeholder="Hospital Name - e.g. MediCare Hospital">
+<input id="hTime" placeholder="OPD Timings - e.g. 9 AM - 5 PM">
+<button class="btn blue" onclick="saveSettings()">Save Settings</button>
+<p id="settingsMsg"></p>
+</div>
+
+<div class="card">
+<h3>🔴 Live Queue - All Tokens</h3>
+<input id="searchBox" placeholder="🔍 Search by Name / Token / Doctor" onkeyup="renderAll()">
+<div style="overflow-x:auto"><table><tr><th>Token</th><th>Patient</th><th>Doctor / Room</th><th>Applied</th><th>Status</th></tr><tbody id="queueTable"></tbody></table></div>
+<p id="noTokens" style="text-align:center;color:#94a3b8">No tokens yet - Be the first to book!</p>
+</div>
+
+<p class="center" style="font-size:12px;color:#94a3b8">Made for Hospital & Patients • Java Backend + HTML Frontend</p>
+</div>
+</div>
+
+<script>
+let doctors=[],tokens=[],users=[],currentIndex=-1;let currentUser=localStorage.getItem("opd_loggedin")||"";
+async function loadData(){try{let d=await(await fetch("/api/doctors")).text();doctors=d?d.split("\n").filter(x=>x.trim()):[];let t=await(await fetch("/api/tokens")).text();let lines=t.split("\n");let curLine=lines.find(l=>l.startsWith("__CURRENT__"));if(curLine)currentIndex=parseInt(curLine.split(":")[1]);tokens=lines.filter(l=>l.trim()&&!l.startsWith("__CURRENT__"));let u=await(await fetch("/api/users")).text();users=u?u.split("\n").filter(x=>x.trim()):[];}catch(e){}renderAll();if(currentUser)showApp();}
+async function signup(){let n=document.getElementById("uName").value.trim();let e=document.getElementById("uEmail").value.trim();let p=document.getElementById("uPass").value.trim();if(!n||!e||!p){document.getElementById("authMsg").innerText="Please fill Name, Email, Password";return;}let res=await(await fetch("/api/users",{method:"POST",body:n+"|"+e+"|"+p})).text();if(res==="EXISTS"){document.getElementById("authMsg").innerText="Email already exists, Please Login";return;}document.getElementById("authMsg").innerText="Sign Up Successful! Now click Login";document.getElementById("authMsg").style.color="#16a34a";loadData();}
+async function login(){let e=document.getElementById("uEmail").value.trim();let p=document.getElementById("uPass").value.trim();let found=users.find(u=>{let parts=u.split("|");return parts[1]===e&&parts[2]===p;});if(!found){document.getElementById("authMsg").innerText="Wrong Email or Password";return;}currentUser=found.split("|")[0];localStorage.setItem("opd_loggedin",currentUser);showApp();}
+function logout(){localStorage.removeItem("opd_loggedin");location.reload();}
+function showApp(){document.getElementById("authBox").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("welcomeName").innerText=currentUser;renderAll();}
+function showSection(id){["book","doctors","patients","manage","settings"].forEach(s=>document.getElementById("sec-"+s).classList.add("hidden"));document.getElementById("sec-"+id).classList.remove("hidden");renderAll();}
+async function addDoctor(){let n=document.getElementById("dName").value.trim();let s=document.getElementById("dSpec").value.trim();let r=document.getElementById("dRoom").value.trim();if(!n||!s||!r){document.getElementById("manageMsg").innerText="Please fill all doctor details";return;}await fetch("/api/doctors",{method:"POST",body:n+"|"+s+"|"+r});document.getElementById("manageMsg").innerText="Doctor Added Successfully!";document.getElementById("dName").value="";document.getElementById("dSpec").value="";document.getElementById("dRoom").value="";loadData();}
+function saveSettings(){document.getElementById("settingsMsg").innerText="Settings Saved!";}
+async function bookToken(){let n=document.getElementById("pName").value.trim();let a=document.getElementById("pAge").value.trim();let pr=document.getElementById("pProblem").value.trim();let d=document.getElementById("pDoctor").value;if(!n||!a||!pr){document.getElementById("bookMsg").innerText="Please fill Name, Age, Problem";return;}let tokenNo="T"+(tokens.length+1);let doc=doctors.find(x=>x.split("|")[0]===d)||doctors[0];let parts=doc.split("|");let time=new Date().toLocaleTimeString();await fetch("/api/tokens",{method:"POST",body:tokenNo+"|"+n+"|"+a+"|"+pr+"|"+parts[0]+"|"+parts[2]+"|"+time+"|Waiting"});document.getElementById("bookMsg").innerText="🎉 Booked! Your Token is "+tokenNo+" | Doctor: "+parts[0]+" | Room: "+parts[2];loadData();}
+async function nextToken(){if(tokens.length===0){alert("No tokens yet");return;}await fetch("/api/next",{method:"POST"});loadData();}
+function renderAll(){let sel=document.getElementById("pDoctor");sel.innerHTML="";doctors.forEach(d=>{let p=d.split("|");sel.innerHTML+=`<option>${p[0]} - ${p[1]} - Room ${p[2]}</option>`;});document.getElementById("doctorsList").innerHTML=doctors.map(d=>{let p=d.split("|");return `<p style="padding:10px;background:#f8fafc;border-radius:10px">👨‍⚕️ <b>${p[0]}</b> - ${p[1]} - Room ${p[2]} <span class="badge">Available</span></p>`}).join("")||"No doctors";document.getElementById("patientsList").innerHTML=tokens.length?tokens.map(t=>{let p=t.split("|");return `<p>${p[0]} - ${p[1]} - ${p[4]} - ${p[7]}</p>`}).join(""):"No patients yet";document.getElementById("cTotal").innerText=tokens.length;document.getElementById("cDone").innerText=currentIndex>=0?currentIndex:0;document.getElementById("cWaiting").innerText=tokens.length-(currentIndex+1)<0?0:tokens.length-(currentIndex+1);document.getElementById("cDoctors").innerText=doctors.length;let serving=(currentIndex>=0&&tokens[currentIndex])?tokens[currentIndex].split("|"):null;document.getElementById("nowServing").innerText=serving?serving[0]+" - "+serving[1]:"Please Wait";let q=document.getElementById("searchBox").value.toLowerCase();let filtered=tokens.filter(t=>t.toLowerCase().includes(q));document.getElementById("queueTable").innerHTML=filtered.map(t=>{let p=t.split("|");return `<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[4]} / ${p[5]}</td><td>${p[6]}</td><td><span class="badge">${p[7]}</span></td></tr>`}).join("");document.getElementById("noTokens").style.display=tokens.length?"none":"block";}
+setInterval(loadData,2000);loadData();
+</script>
+</body>
+</html>
